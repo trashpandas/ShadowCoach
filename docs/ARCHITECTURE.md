@@ -1,5 +1,33 @@
 # Architecture
 
+[← README](../README.md) · [How it works](HOW_IT_WORKS.md) · [Components](components/README.md)
+
+![Architecture](../assets/architecture.png)
+
+## Design rules
+
+1. **Read-only, draw-only.** No call that casts, targets, binds or sends. Audited before every release.
+2. **Pure logic in the middle.** `Rotation.lua` and `TTD.lua` touch no game API, so the mock-game tests cover them.
+3. **Unknown is not zero.** Hidden values become `nil` in `Compat.lua`; logic treats `nil` as unknown.
+4. **Remember what the game hides.** Ledgers stand in for unreadable debuffs and cooldowns.
+5. **Settings are layered.** Defaults, then the content profile, then anything the user pinned.
+
+```mermaid
+sequenceDiagram
+  participant G as Game
+  participant C as Core.Tick (0.1s)
+  participant R as Rotation
+  participant D as Display
+  participant Z as Zone
+  G->>C: events, unit data via Compat
+  C->>C: BuildState (ledgers, profile)
+  C->>R: Queue(state, tp, 2)
+  R-->>C: [now, next]
+  C->>D: Update
+  C->>Z: Update (SW:D gate)
+  D-->>G: glow + window (draw only)
+```
+
 ## Data flow (every 0.1 s)
 
 ```
