@@ -1,75 +1,132 @@
-# ShadowCoach
+<div align="center">
 
-A rotation coach for **Shadow Priests** in **WoW Forever** (client 1.60.1). It glows the spell you should press next on your action bars, shows the spell after that, and tells you why in plain English. You still press every key yourself.
+<img src="assets/banner.png" alt="ShadowCoach: a hooded Shadow Priest mascot pointing at a glowing Mind Blast button" width="100%">
 
-- Current version: **1.3.5**
-- Author and copyright: **Rupert Murlocs**, MIT license
-- Download: [ShadowCoach on CurseForge](https://www.curseforge.com/wow/addons/shadowcoach)
+# 🔮 ShadowCoach
 
-## Compliance first
+**A rotation coach for Shadow Priests in WoW Forever. It glows the next spell, shows the one after, and tells you why.**
 
-The addon only **reads** game state and **draws** highlights. It never casts, targets, uses items, changes keybinds, presses buttons, sends messages or touches protected frames. `docs/TESTING.md` has the grep audit that is run before every release, and `docs/RULES_AND_COMPLIANCE.md` explains the rules.
+![Version](https://img.shields.io/badge/version-1.3.5-8a3fd0?style=flat-square)
+![Client](https://img.shields.io/badge/WoW%20Forever-1.60.1-ffd86b?style=flat-square)
+![TOC](https://img.shields.io/badge/TOC-16001-5a2eb0?style=flat-square)
+![Language](https://img.shields.io/badge/Lua-5.1-2c2d72?style=flat-square&logo=lua&logoColor=white)
+![Read only](https://img.shields.io/badge/read--only-draw--only-2a9a5a?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-lupa%20mock%20game-c0408a?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
+[![CurseForge](https://img.shields.io/badge/CurseForge-download-f16436?style=flat-square&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/shadowcoach)
 
-## What it does
+*You still press every key yourself. ShadowCoach only points.* 👆
 
-- Glows the next spell on ElvUI, Bartender4, Dominos, default Blizzard bars or an auto-detected bar addon (gold = now, blue = next).
-- A floating window shows the current and next spell, keybinds, Pain and Plague timers, and the reason.
-- Shadow Word: Death takes over the main icon only when it will kill the target, even though WoW Forever hides enemy health from addons (see `docs/ARCHITECTURE.md`, Zone.lua).
-- Cleave mode puts Pain on every enemy and Devouring Plague on the soonest-dying one.
-- Shadowform badge, buff and drink reminders, Silence interrupt prompts, and a setup wizard (`/spc setup`).
-- A fight recorder (`/spc log`) that lets a player send real-game data back for debugging.
+</div>
 
-## Install
+---
 
-Download the latest zip from CurseForge (or `releases/` here) and unzip the `ShadowCoach` folder into `World of Warcraft/_classic_/Interface/AddOns/`. Log in on a Priest and the setup wizard opens.
+## 🌌 Overview
 
-## Commands
+Shadow Priest rotations are simple on paper and fiddly in practice: when does Pain fall off, is Mind Blast ready, will Shadow Word: Death actually kill this thing? ShadowCoach watches the fight and answers that one question on screen, in plain English.
 
-`/spc` lists everything. Common ones: `/spc setup`, `/spc mode auto|single|cleave`, `/spc profile auto|leveling|dungeon|raid`, `/spc unlock`, `/spc diag`, `/spc log`, `/spc set <option> <value>`, `/spc reset`.
+It does three things:
 
-## Repository map
+1. **Glows** the spell you should press now (gold) and the one after (blue) on your action bars.
+2. **Shows** a small floating window with the current and next spell, keybinds, DoT timers and a one-line reason.
+3. **Learns** from fights: an optional recorder (`/spc log`) lets you send real-game data back so bugs get fixed faster.
 
-| Path | What it is |
+![How the pieces fit](assets/architecture.png)
+
+WoW Forever hides enemy health, auras and mana from addons while in combat ("secret values"). A lot of the engineering here is about coaching well anyway: a cast ledger stands in for hidden debuffs, and a status-bar trick lets the game itself decide when Shadow Word: Death is a kill. See [How it works](docs/HOW_IT_WORKS.md).
+
+## ✨ Features
+
+### 🎯 Rotation coaching
+- ⚡ Next spell and the one after, from a pure-logic rotation engine ([`Rotation.lua`](docs/components/rotation.md))
+- 🧪 Pain and Plague timers read from the real spell tooltip, so talents are respected
+- 🚫 Shadow Word: Pain is only suggested when it has actually run out (plus a short grace)
+- 🧹 **Cleave mode**: Pain on every enemy, Devouring Plague on the one dying soonest
+- ⏱️ Time-to-die estimate so short fights skip pointless DoTs
+
+### 💀 Shadow Word: Death "kill zone"
+- 🔥 The main icon is replaced by SW:D and the button glows gold, **only** when it will finish the target
+- 🛡️ Works even though enemy health is hidden ([the gate trick](docs/HOW_IT_WORKS.md#the-shadow-word-death-gate))
+
+### 🖥️ Display
+- 🎨 Works with ElvUI, Bartender4, Dominos, default Blizzard bars, or auto-detects others
+- 🪟 Draggable floating window, themed with tentacles and eyes that occasionally writhe 🐙
+- 🗺️ Hides itself while the world map is open
+- 👁️ Shadowform badge, buff and drink reminders, Silence interrupt prompts
+
+### 🧰 Tools
+- 🧙 Setup wizard (`/spc setup`) and Leveling / Dungeon / Raid profiles
+- 📼 Fight recorder (`/spc log`) and diagnostics (`/spc diag`)
+- 🔬 Mock-game test suite that runs the addon without WoW
+
+## 📋 Requirements
+
+| Requirement | Detail |
 |---|---|
-| `addon/ShadowCoach/` | The addon source (what players install). Every function has a doc comment. |
-| `docs/` | Architecture, rotation design, compliance rules, research notes, testing, known issues, decisions, changelog, roadmap |
-| `tests/` | Simulated-game tests (Python with `lupa`): `smoke.py` and `test_logic.py` |
-| `releases/` | Built zips of earlier versions (1.1.0 to 1.3.5) |
-| `curseforge/` | CurseForge description and per-version changelog text |
-| `assets/` | Project logo |
-| `CLAUDE.md` | Resume notes and hard rules for working on the project with an AI assistant |
+| Game | WoW Forever, client 1.60.1 (TOC 16001; also lists 16002, 16000, 120105, 11509) |
+| Class | Priest (the addon stays quiet on other classes) |
+| Bars | ElvUI, Bartender4, Dominos, default bars, or any bar that exposes action buttons |
+| Dev only | Python 3 and `lupa` to run the tests |
 
-## Addon files
+## 🚀 Quick start
 
-| File | Role |
+1. Download the latest zip from [CurseForge](https://www.curseforge.com/wow/addons/shadowcoach), or from [`releases/`](releases/).
+2. Unzip the `ShadowCoach` folder into `World of Warcraft/_classic_/Interface/AddOns/`.
+3. Log in on a Priest. The setup wizard opens: pick your bar addon, press **Test glow**, choose a profile.
+4. Pull something. Press whatever glows gold. 🟡
+5. Type `/spc` any time for the command list.
+
+## 📚 Documentation
+
+| Doc | What is in it |
 |---|---|
-| `ShadowCoach.toc` | Manifest: interface numbers, saved variables, load order |
-| `Compat.lua` | Safe wrappers over the game API; handles hidden "secret" values |
-| `Spells.lua` | Spell table and default settings |
-| `Profiles.lua` | Leveling / Dungeon / Raid profiles and the merge with user settings |
-| `TTD.lua` | Time-to-die estimator |
-| `Rotation.lua` | Pure rotation logic and the look-ahead queue |
-| `Display.lua` | Action bar glow, bar discovery, floating window, border art |
-| `Zone.lua` | Shadow Word: Death kill gate that works with hidden health |
-| `Setup.lua` | Setup wizard |
-| `Core.lua` | Reads game state, runs the update loop, handles events |
-| `Log.lua` | Fight recorder |
-| `Slash.lua` | `/spc` commands and diagnostics |
-| `Media/` | Tentacle and eye artwork (TGA) |
+| [HOW_IT_WORKS](docs/HOW_IT_WORKS.md) | The rotation, the hidden-value problem, ledgers, the SW:D gate, the update loop |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Modules, data flow, load order, saved variables, design rules |
+| [components/](docs/components/README.md) | One page per Lua file with public functions and gotchas |
+| [SETTINGS](docs/SETTINGS.md) | Every slash command and setting, with defaults |
+| [ROTATION_DESIGN](docs/ROTATION_DESIGN.md) | Priority list and reasoning |
+| [RULES_AND_COMPLIANCE](docs/RULES_AND_COMPLIANCE.md) | What the addon may and may not do |
+| [TESTING](docs/TESTING.md) | Mock-game tests and the compliance grep audit |
+| [OPERATIONS](docs/OPERATIONS.md) | Release and CurseForge workflow |
+| [VERSIONING](docs/VERSIONING.md) | Version numbers and file layout of releases |
+| [DECISIONS](docs/DECISIONS.md) | Why things are the way they are |
+| [ROADMAP](docs/ROADMAP.md) | What might come next |
+| [CHANGELOG](docs/CHANGELOG.md) | Every version |
+| [KNOWN_ISSUES_AND_TODO](docs/KNOWN_ISSUES_AND_TODO.md) | Open problems |
+| [RESEARCH_NOTES](docs/RESEARCH_NOTES.md) | What the game does and doesn't expose |
 
-## Running the tests
+## 🗂️ Repository layout
 
 ```
+ShadowCoach/
+├── addon/ShadowCoach/   the addon players install (every function commented)
+│   ├── ShadowCoach.toc  manifest and load order
+│   ├── Compat.lua  Spells.lua  Profiles.lua  TTD.lua
+│   ├── Rotation.lua  Display.lua  Zone.lua  Setup.lua
+│   ├── Core.lua  Log.lua  Slash.lua
+│   └── Media/           tentacle and eye artwork (TGA)
+├── docs/                architecture, how it works, settings, ops, roadmap
+│   └── components/      one page per Lua module
+├── tests/               smoke.py and test_logic.py (lupa mock game)
+├── releases/            built zips, 1.1.0 to 1.3.5
+├── curseforge/          description and per-version changelog text
+├── assets/              banner and diagrams
+└── CLAUDE.md            resume notes and hard rules for AI-assisted work
+```
+
+## 🔒 Compliance and safety
+
+ShadowCoach **reads** game state and **draws** highlights. It never casts, targets, uses items, changes keybinds, presses buttons, sends messages or touches protected frames. A grep audit for those API names runs before every release ([TESTING](docs/TESTING.md)), and the rules are written down in [RULES_AND_COMPLIANCE](docs/RULES_AND_COMPLIANCE.md). The addon stores only settings and optional fight logs in your own SavedVariables; nothing leaves your machine.
+
+## 🧪 Running the tests
+
+```bash
 pip install lupa
 cd tests
-python3 smoke.py plain      # also: modern, secret
+python3 smoke.py plain     # also: modern, secret
 python3 test_logic.py
 ```
 
-## Roadmap
+## 📄 License and credits
 
-See `docs/ROADMAP.md`. Changes per version are in `docs/CHANGELOG.md`.
-
-## Credits
-
-The idea of letting the game compare hidden health through a status bar comes from the addon Shadowpriest: Execute by goerkel (MIT). The code here is written from scratch.
+MIT, by **Rupert Murlocs**. The idea of letting the game compare hidden health inside a status bar comes from *Shadowpriest: Execute* by goerkel (MIT); the code here is written from scratch.
