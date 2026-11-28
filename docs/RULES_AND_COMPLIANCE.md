@@ -8,7 +8,7 @@ From Blizzard's **UI Add-On Development Policy** (forum post, Nov 2018): addons 
 
 Community consensus in the forum thread on rotation helpers (not Blizzard staff statements): helpers that only **suggest** the next spell are fine; automating the key press is not; paid addons violate the free rule. Blizzard's game director said players relying on a helper like Hekili are "still inferior" to muscle memory (PC Gamer, May 2025), and that Blizzard planned to restrict some combat addon functions on the modern client, with Classic less affected. Treat those as context, not as a guarantee.
 
-The modern client hides some combat values ("secret values", Patch 12.0.0+) from addons and removes combat-log registration for addons. The addon is built to work whether or not such values are hidden in WoW Forever. It does not use the combat log.
+The modern client hides some combat values ("secret values", Patch 12.0.0+) from addons and removes combat-log registration for addons. The addon is built to work whether or not such values are hidden in WoW Forever. It does not use the combat log. Since 1.4.0 it also listens to a few chat events (resist/miss lines) in a log-only probe; it never sends chat.
 
 ## What the addon does and does not do
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.0
+- **Low mana now works in combat.** The client hides your own mana while fighting, so the "switch to wand" prompt could never fire. The addon now remembers your last readable mana, subtracts the mana cost of every spell you cast, adds casting regeneration, and uses that estimate. The window says "Low mana (estimated)" and the fight log marks estimated values with `~est`. The thresholds are unchanged (`lowMana` 10% Leveling, 15% Dungeon, 20% Raid; change with `/spc set lowMana 0.2`).
+- **Miss-detection probe (log only).** The addon now listens for the game's own chat lines about resisted or missed spells and records what arrives in `/spc log` ("miss-text probe"). Nothing in the rotation uses it yet; this tells us whether reapplying a missed Pain is possible on WoW Forever.
 ## 1.3.5
 - The window and all glows now hide while the world map is open (it was drawing on top of the map).
 
