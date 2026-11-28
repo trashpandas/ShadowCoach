@@ -260,6 +260,21 @@ function ns.BuildState(now)
   s.inCombat = UnitAffectingCombat("player") and true or false
   s.hp = C.HealthFrac("player")
   s.mana = C.PowerFrac("player", 0)
+  -- The client hides our own mana in combat. Remember the last readable value and estimate from it:
+  -- subtract the cost of every cast since, add regeneration. Rough, but good enough to say "wand now".
+  do
+    local mx = C.num(UnitPowerMax("player", 0))
+    if mx and mx > 0 then ns.manaMax = mx end
+    if s.mana then
+      ns.manaKnown = { frac = s.mana, t = now, spent = 0 }
+      s.manaEst = false
+    elseif ns.manaKnown and ns.manaMax and ns.manaMax > 0 then
+      local k = ns.manaKnown
+      local est = k.frac + ((C.ManaRegenCasting() * (now - k.t)) - k.spent) / ns.manaMax
+      s.mana = math.max(0, math.min(1, est))
+      s.manaEst = true
+    end
+  end
   s.inGroup = IsInGroup() and true or false
   s.veExp = ns.veExp
 
@@ -420,6 +435,10 @@ function ns.OnCast(spellID)
   local name = C.SpellName(spellID)
   ns.lastCastDbg = string.format("id %s = %s", tostring(spellID), tostring(name))
   if ns.Log then pcall(ns.Log.Cast, name, spellID) end
+  if name and ns.manaKnown then
+    local cost = C.SpellManaCost(name)
+    if cost then ns.manaKnown.spent = ns.manaKnown.spent + cost end
+  end
   local key = name and ns.NameToKey[name]
   if not key then return end
   local def = Spells[key]
@@ -449,6 +468,11 @@ end
 local function tryRegister(ev)
   pcall(frame.RegisterEvent, frame, ev)
 end
+
+ns.ProbeEvents = { "CHAT_MSG_SPELL_SELF_DAMAGE", "CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE", "CHAT_MSG_SPELL_SELF_BUFF",
+  "CHAT_MSG_COMBAT_SELF_MISSES", "CHAT_MSG_SPELL_FAILED_LOCALPLAYER" }
+ns.ProbeSet = {}
+for _, e in ipairs(ns.ProbeEvents) do ns.ProbeSet[e] = true end
 
 frame:SetScript("OnEvent", function(_, event, ...)
   if event == "ADDON_LOADED" then
@@ -483,6 +507,9 @@ frame:SetScript("OnEvent", function(_, event, ...)
     tryRegister("PLAYER_REGEN_ENABLED")
     tryRegister("PLAYER_TARGET_CHANGED")
     pcall(frame.RegisterUnitEvent, frame, "UNIT_SPELLCAST_SUCCEEDED", "player")
+    -- PROBE (1.4.0): do the game's own "your spell was resisted / missed" chat lines reach addons? We only
+    -- LOG them (see /spc log); nothing in the rotation uses them yet.
+    for _, ev in ipairs(ns.ProbeEvents) do tryRegister(ev) end
     -- action bar addons (ElvUI) build their buttons a moment after login
     if C_Timer and C_Timer.After then
       C_Timer.After(2, function() ns.Display.MarkDirty() end)
@@ -497,6 +524,8 @@ frame:SetScript("OnEvent", function(_, event, ...)
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
     local _, _, spellID = ...
     ns.OnCast(spellID)
+  elseif ns.ProbeSet[event] then
+    if ns.Log then pcall(ns.Log.Probe, event, ...) end
   elseif event == "PLAYER_TARGET_CHANGED" then
     if ns.Log then pcall(ns.Log.Event, "target changed to " .. tostring(UnitExists("target") and C.Name("target") or "none")) end
     -- Only treat it as a NEW enemy when it really is one: the target often blinks to "none" and

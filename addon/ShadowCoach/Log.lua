@@ -88,6 +88,23 @@ function L.Event(text)
   if #e < 200 then e[#e + 1] = string.format("%.1f %s", GetTime() - cur.t0, text) end
 end
 
+-- PROBE: note which chat events arrive and whether their text is readable. Lines that look like a miss are
+-- kept in full so we can see if "resisted/missed" detection is possible on this client.
+function L.Probe(event, msg)
+  if not enabled() or not L.db then return end
+  L.db.probe = L.db.probe or {}
+  local rec = L.db.probe[event] or { n = 0, hidden = 0 }
+  L.db.probe[event] = rec
+  rec.n = rec.n + 1
+  if C.issecret(msg) or type(msg) ~= "string" then rec.hidden = rec.hidden + 1; return end
+  local low = msg:lower()
+  if low:find("resist") or low:find("miss") or low:find("dodge") or low:find("parr") or low:find("immune")
+      or low:find("evade") or low:find("reflect") then
+    rec.sample = msg:sub(1, 120)
+    L.Event("CHATPROBE " .. event .. ": " .. msg:sub(1, 120))
+  end
+end
+
 -- Record one of the player's own casts in the current fight.
 function L.Cast(name, id)
   if not enabled() then return end
@@ -155,7 +172,7 @@ local function sample(s, recs, now)
   local no = s.others and #s.others or 0
   if no > st.maxOthers then st.maxOthers = no end
   parts[#parts + 1] = "mode=" .. tostring(s.mode) .. " others=" .. no .. " plates=" .. tostring(s.nameplates or 0)
-  parts[#parts + 1] = "mana=" .. (s.mana and string.format("%.0f%%", s.mana * 100) or "?")
+  parts[#parts + 1] = "mana=" .. (s.mana and (string.format("%.0f%%", s.mana * 100) .. (s.manaEst and "~est" or "")) or "?")
     .. " myhp=" .. (s.hp and string.format("%.0f%%", s.hp * 100) or "?")
   local line = table.concat(parts, " ")
   local n = #cur.samples
@@ -216,6 +233,14 @@ function L.Report(n)
   n = n or 1
   local out = { "==== ShadowCoach fight log (addon v" .. tostring((GetAddOnMetadata and GetAddOnMetadata(ADDON, "Version")) or (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "?") .. ") ====" }
   out[#out + 1] = "client APIs: " .. capabilities()
+  do
+    local p = {}
+    for ev, r in pairs(L.db.probe or {}) do
+      p[#p + 1] = ev .. "=" .. r.n .. " (hidden " .. r.hidden .. ")" .. (r.sample and (' e.g. "' .. r.sample .. '"') or "")
+    end
+    table.sort(p)
+    out[#out + 1] = "miss-text probe: " .. (#p > 0 and table.concat(p, "; ") or "no chat events seen yet")
+  end
   for _, l in ipairs(L.db.pre or {}) do out[#out + 1] = l end
   local first = math.max(1, #L.db.fights - n + 1)
   for i = first, #L.db.fights do

@@ -377,6 +377,43 @@ function C.SpellDuration(name)
   return n and tonumber(n) or nil
 end
 
+-- Mana cost of a spell (number) or nil. Used to ESTIMATE our own mana while the client hides it in combat.
+local costCache = {}
+function C.SpellManaCost(name)
+  if costCache[name] ~= nil then return costCache[name] or nil end
+  local _, _, _, id = C.SpellInfo(name)
+  local cost
+  if id then
+    local fn = (C_Spell and C_Spell.GetSpellPowerCost) or GetSpellPowerCost
+    if fn then
+      local ok, t = pcall(fn, id)
+      if ok and type(t) == "table" then
+        for _, e in ipairs(t) do
+          if type(e) == "table" and (e.type == 0 or e.name == "MANA") and not issecret(e.cost) and type(e.cost) == "number" then
+            cost = e.cost
+            break
+          end
+        end
+      end
+    end
+  end
+  costCache[name] = cost or false   -- only cache when found, so a later retry is cheap
+  if not cost then costCache[name] = nil end
+  return cost
+end
+
+-- Mana regenerated per second while casting (number, 0 when unknown).
+function C.ManaRegenCasting()
+  local fn = GetPowerRegen or GetManaRegen
+  if not fn then return 0 end
+  local ok, base, casting = pcall(fn)
+  if not ok then return 0 end
+  local v = casting
+  if type(v) ~= "number" or issecret(v) then v = base end
+  if type(v) ~= "number" or issecret(v) or v < 0 then return 0 end
+  return v
+end
+
 -- pcall wrapper used where an API may not exist on this client.
 function C.Try(fn, ...)
   return pcall(fn, ...)

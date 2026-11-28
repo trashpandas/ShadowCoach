@@ -79,7 +79,7 @@ function R.Recommend(s, tp)
 
   -- Low mana: stop spending it.
   if s.mana and s.mana < o.lowMana then
-    return { key = K.SHOOT and "SHOOT" or nil, why = "Low mana: wand, drink, or wait for Spirit Tap" }
+    return { key = K.SHOOT and "SHOOT" or nil, why = (s.manaEst and "Low mana (estimated): " or "Low mana: ") .. "wand, drink, or wait for Spirit Tap" }
   end
 
   -- Interrupt an enemy cast with Silence (dungeons and raids)
