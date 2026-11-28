@@ -1,0 +1,19 @@
+## Interface: 16001, 16002, 16000, 120105, 11509
+## Title: ShadowCoach
+## Notes: Rotation coach for Shadow Priests. Highlights the next spell on your action bars. Never casts, targets or presses anything for you.
+## Author: Rupert Murlocs
+## Version: 1.3.5
+## SavedVariables: ShadowCoachDB, ShadowCoachLog
+## IconTexture: Interface\Icons\Spell_Shadow_ShadowWordPain
+
+Compat.lua
+Spells.lua
+Profiles.lua
+TTD.lua
+Rotation.lua
+Display.lua
+Zone.lua
+Setup.lua
+Core.lua
+Log.lua
+Slash.lua
