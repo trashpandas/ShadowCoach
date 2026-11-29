@@ -219,6 +219,17 @@ targetExists=false; inCombat=false; manaVal=300
 run(3)
 log[#log+1] = "no target mana 30%: "..tostring(ns.recs[1] and ns.recs[1].title).." / "..tostring(_G.ShadowCoachFrame.name.text)
 manaVal=800; targetExists=true; inCombat=true
+-- hidden mana: estimate from the last readable value minus cast costs
+run(2)
+GetSpellPowerCost = function(id) return { { type = 0, cost = 300 } } end
+manaVal = (SECRET_MODE and SECRET) or nil
+if not SECRET_MODE then UnitPower = function() return SECRET end; issecretvalue = function(v) return v == SECRET end end
+local okm, sm = pcall(ns.BuildState, GetTime())
+log[#log+1] = "hidden mana, no casts: ok="..tostring(okm).." "..(okm and "" or tostring(sm)).." est="..tostring(okm and sm.mana).." flag="..tostring(okm and sm.manaEst)
+ns.OnCast(8092); ns.OnCast(8092); ns.OnCast(8092)
+okm, sm = pcall(ns.BuildState, GetTime())
+log[#log+1] = "hidden mana after 3 casts of 300 (max 1000): est="..tostring(okm and sm.mana).." (expect ~0)"
+manaVal=800; UnitPower = function() return manaVal end
 -- setup wizard walk-through
 ns.db.setupDone = false
 ns.Setup.Show()
@@ -278,6 +289,40 @@ do
     if fn then fn(fr, 2); fn(fr, 2) end
   end)
   log[#log+1] = "WINDOW OnUpdate ok="..tostring(okw).." err="..tostring(errw)
+end
+-- combat log (1.4.1 test build): a resisted Pain must be forgotten so it gets recast
+do
+  local ev
+  CombatLogGetCurrentEventInfo = function() return table.unpack(ev) end
+  targetExists = true
+  ns.OnCast(589)   -- we cast Shadow Word: Pain on the target
+  local uk = ns.unitKey("target", "Creature-1")
+  log[#log+1] = "CL before: ledger SWP="..tostring(ns.ledger[uk] and ns.ledger[uk].SWP ~= nil)
+  ev = { 1, "SPELL_MISSED", false, "Player-1", "Me", 0, 0, "Creature-1", "Wolf", 0, 0, 589, "Shadow Word: Pain", 32, "RESIST" }
+  ns.OnCombatLog()
+  log[#log+1] = "CL after resist: ledger SWP="..tostring(ns.ledger[uk] and ns.ledger[uk].SWP ~= nil).." missAt="..tostring(ns.missAt[uk.."SWP"] ~= nil)
+  ev = { 2, "SPELL_AURA_APPLIED", false, "Player-1", "Me", 0, 0, "Creature-1", "Wolf", 0, 0, 589, "Shadow Word: Pain", 32, "DEBUFF" }
+  ns.OnCombatLog()
+  log[#log+1] = "CL after applied: ledger SWP="..tostring(ns.ledger[uk] and ns.ledger[uk].SWP ~= nil)
+  ev = { 3, "SPELL_AURA_REMOVED", false, "Player-1", "Me", 0, 0, "Creature-1", "Wolf", 0, 0, 589, "Shadow Word: Pain", 32, "DEBUFF" }
+  ns.OnCombatLog()
+  log[#log+1] = "CL after removed: ledger SWP="..tostring(ns.ledger[uk] and ns.ledger[uk].SWP ~= nil)
+  ev = { 4, "SPELL_MISSED", false, "Player-9", "Other", 0, 0, "Creature-1", "Wolf", 0, 0, 589, "Shadow Word: Pain", 32, "RESIST" }
+  ns.OnCast(589); ns.OnCombatLog()
+  log[#log+1] = "CL other player's miss ignored: ledger SWP="..tostring(ns.ledger[uk] and ns.ledger[uk].SWP ~= nil)
+end
+-- out of range: the main icon fades
+do
+  targetExists = true; inCombat = true
+  local old = IsSpellInRange
+  IsSpellInRange = function() return 0 end
+  run(2)
+  local a1 = _G.ShadowCoachFrame.main.alpha
+  IsSpellInRange = function() return 1 end
+  run(2)
+  local a2 = _G.ShadowCoachFrame.main.alpha
+  IsSpellInRange = old
+  log[#log+1] = "RANGE out="..tostring(a1).." in="..tostring(a2).." name="..tostring(_G.ShadowCoachFrame.name.text)
 end
 -- world map open: window must hide, and come back when it closes
 do
