@@ -37,6 +37,8 @@ Type `/spc` in game for the live list. Settings live in `ShadowCoachDB`; default
 | `glowThickness` | 5 | Border thickness in px |
 | `killZone` | true | Shadow Word: Death takeover and glow |
 | `logging` | true | Record fights to `ShadowCoachLog` |
+| `combatLog` | true | Read the combat log for your own Pain/Plague misses and removals (1.5.0) |
+| `rangeFade` | true | Fade the main icon when the next spell is out of range (1.5.0) |
 | `diagCopy` | true | `/spc diag` opens a copy box |
 | `tendrilFx` | true | Rare tendril writhe |
 | `icon`, `showKey`, `locked`, `scale` | true, true, false, 1.0 | Window options |

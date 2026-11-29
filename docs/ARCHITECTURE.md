@@ -69,7 +69,7 @@ Per-GUID sliding window (10 s) of health fraction; least-squares slope; `ttd = h
 ### Display.lua
 - Bar discovery: named button patterns per bar addon (`namesFor`), plus a generic `EnumerateFrames` scan (every 3 s at most) for anything that looks like an action button (`GetSpellId`, `_state_action`, or numeric `action`). Resolves a button's spell via LibActionButton `GetSpellId()` or `GetActionInfo`.
 - Glow: own non-secure frames anchored to the button (thick pulsing gold frame + fill + halo; softer blue for the next spell).
-- Floating window: themed violet border, header with mode and Setup buttons, big icon with gold frame, spell name with keybind, time-to-die / mana / profile, DoT timers, next-spell row, reason line.
+- Floating window: themed violet border, header with mode and Setup buttons, big icon with gold frame, spell name with keybind, profile label (time-to-die and mana were removed in 1.5.0), DoT timers; the main icon fades when out of range, next-spell row, reason line.
 - `D.Test(key)` lights a spell for 4 s (used by the wizard). `D.ClearWindow()` resets text only; `D.Clear()` also hides glows (used when disabled/dead) so no-target ticks cannot erase the test glow.
 - Shadowform badge (`f.sf`) under the window, `D.UpdateShadowform`; stance buttons (`StanceButton`, `ElvUI_StanceBarButton`, `BT4StanceButton`, `DominosStanceButton`) are registered so the Shadowform button can glow.
 

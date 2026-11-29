@@ -25,7 +25,7 @@ From `addon/ShadowCoach/`:
 ```
 grep -nE "CastSpell|UseAction|TargetUnit|AssistUnit|RunMacro|SetBinding|SetOverrideBinding|SecureActionButton|SetAttribute|SendChatMessage|SendAddonMessage|SetCVar|hooksecurefunc|loadstring|setfenv|COMBAT_LOG|io\.|os\.|require" *.lua
 ```
-Only a comment line in `Core.lua` should match.
+Only comment lines and the read-only combat-log handler in `Core.lua` (`COMBAT_LOG_EVENT_UNFILTERED`, `ns.OnCombatLog`) should match. Anything else is a failure.
 
 ## Name check
 Search the whole project (case-insensitive) for any personal name, email address or employer name other than the author name Rupert Murlocs. Nothing should be found. (Do not write those names into this file; the owner's list of terms to avoid is in the conversation.)

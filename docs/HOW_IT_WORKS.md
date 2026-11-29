@@ -74,6 +74,15 @@ painGone(unit, tp) = never applied  OR  tp >= expiry + swpGrace (1.5 s)
 ```
 Pain is **never** refreshed early. Wording distinguishes "has run out" from "is not on the target".
 
+### Combat log and misses (1.5.0)
+`Core.OnCombatLog` listens for four events from your own casts of Pain and Plague: `SPELL_MISSED` and `SPELL_AURA_REMOVED` delete that DoT's ledger entry (and a miss flags it so the reason reads "missed or was resisted"), `SPELL_AURA_APPLIED` / `SPELL_AURA_REFRESH` write the entry from the real event. Everything is skipped if the client hides the values. Chat-line probes for the same information are recorded in `/spc log` ("miss-text probe").
+
+### Hidden mana (1.4.0)
+Your own mana is hidden in combat. `BuildState` keeps the last readable fraction, subtracts the cost of each spell cast since (`C.SpellManaCost`) and adds casting regeneration (`C.ManaRegenCasting`). `s.manaEst` marks an estimate, which drives the wand prompt.
+
+### Out of range (1.5.0)
+`Display.Update` asks `C.InRange(spell, "target")` for the recommended spell and fades `f.main` to 30% when it is out of range.
+
 ### Target blinks
 If the target drops to none and returns with the same name within 4 s, the ledger is kept. Tab-targeting back and forth does not reset anything.
 

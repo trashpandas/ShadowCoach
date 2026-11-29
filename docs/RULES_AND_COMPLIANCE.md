@@ -8,13 +8,13 @@ From Blizzard's **UI Add-On Development Policy** (forum post, Nov 2018): addons 
 
 Community consensus in the forum thread on rotation helpers (not Blizzard staff statements): helpers that only **suggest** the next spell are fine; automating the key press is not; paid addons violate the free rule. Blizzard's game director said players relying on a helper like Hekili are "still inferior" to muscle memory (PC Gamer, May 2025), and that Blizzard planned to restrict some combat addon functions on the modern client, with Classic less affected. Treat those as context, not as a guarantee.
 
-The modern client hides some combat values ("secret values", Patch 12.0.0+) from addons and removes combat-log registration for addons. The addon is built to work whether or not such values are hidden in WoW Forever. It does not use the combat log. Since 1.4.0 it also listens to a few chat events (resist/miss lines) in a log-only probe; it never sends chat.
+The modern client hides some combat values ("secret values", Patch 12.0.0+) from addons and removes combat-log registration for addons. The addon is built to work whether or not such values are hidden in WoW Forever. Until 1.4.x it did not use the combat log. **Since 1.5.0** it reads the combat log, but only to notice misses, resists and removals of the player's OWN Shadow Word: Pain and Devouring Plague (`Core.lua`, `ns.OnCombatLog`). That is read-only: it registers one event, reads fields, and changes only the addon's own tracking records. If the client hides combat-log data from addons, the handler does nothing. It also listens to a few chat events (resist/miss lines) in a log-only probe; it never sends chat. The setting `combatLog` turns the combat-log reading off.
 
 ## What the addon does and does not do
 
 Does: read unit health, power, auras, cooldowns, casts, threat; read action button contents; draw frames over buttons; show text.
 
-Never: `CastSpellByName`, `UseAction`, `TargetUnit`, `AssistUnit`, `RunMacro`, `SetBinding`, `SetOverrideBinding`, `SecureActionButtonTemplate`, `SetAttribute`, `SendChatMessage`, `SendAddonMessage`, `SetCVar`, `hooksecurefunc`, `loadstring`, `setfenv`, file/OS/network access, combat log events, or anything on protected frames. Glow frames are plain frames parented to `UIParent` and only *anchored* to action buttons.
+Never: `CastSpellByName`, `UseAction`, `TargetUnit`, `AssistUnit`, `RunMacro`, `SetBinding`, `SetOverrideBinding`, `SecureActionButtonTemplate`, `SetAttribute`, `SendChatMessage`, `SendAddonMessage`, `SetCVar`, `hooksecurefunc`, `loadstring`, `setfenv`, file/OS/network access, combat log use beyond the read-only DoT tracking described above, or anything on protected frames. Glow frames are plain frames parented to `UIParent` and only *anchored* to action buttons.
 
 The setup wizard only changes ShadowCoach's own saved settings.
 

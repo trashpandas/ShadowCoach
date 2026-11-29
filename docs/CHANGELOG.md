@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+- **Combat log reading (Pain and Plague only).** The addon now listens to the combat log for YOUR Shadow Word: Pain and Devouring Plague. A miss or resist, or the debuff being removed (dispelled, expired, overwritten), makes it forget that DoT on the mob so it recommends recasting. The window says "Shadow Word: Pain missed or was resisted: recast it". A DoT being applied sets the timer from the real event. If this client blocks the combat log, nothing breaks; the addon falls back to its own cast timers. Turn off with `/spc set combatLog off`. See RULES_AND_COMPLIANCE for why this is a change from earlier versions.
+- **Out-of-range fade.** When the spell the main box recommends is out of range of your target (Mind Blast, Pain, Plague, Shadow Word: Death, Mind Flay, Smite, Silence, wand), the main icon fades to 30% and "out of range" appears next to the name. Turn off with `/spc set rangeFade off`.
+- **Removed Time to die and Mana from the target line.** The game hides both in combat, so they were wrong or blank. The line now shows only the profile. (Time to die is still used internally to skip pointless DoTs.)
+- Includes everything from 1.4.0 (estimated mana for the wand prompt, chat-line miss probe).
+
 ## 1.4.0
 - **Low mana now works in combat.** The client hides your own mana while fighting, so the "switch to wand" prompt could never fire. The addon now remembers your last readable mana, subtracts the mana cost of every spell you cast, adds casting regeneration, and uses that estimate. The window says "Low mana (estimated)" and the fight log marks estimated values with `~est`. The thresholds are unchanged (`lowMana` 10% Leveling, 15% Dungeon, 20% Raid; change with `/spc set lowMana 0.2`).
 - **Miss-detection probe (log only).** The addon now listens for the game's own chat lines about resisted or missed spells and records what arrives in `/spc log` ("miss-text probe"). Nothing in the rotation uses it yet; this tells us whether reapplying a missed Pain is possible on WoW Forever.

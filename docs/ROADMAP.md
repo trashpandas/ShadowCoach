@@ -1,11 +1,16 @@
 # ShadowCoach roadmap
 
-Ideas from a research pass over the WoW Forever Shadow Priest guides (Blizzard's class deep dive, Icy Veins, Mobalytics, wow.gg, Warcraft Tavern). Nothing here is built yet. Every item must stay read-only and draw-only (see CLAUDE.md compliance rules).
+Ideas from a research pass over the WoW Forever Shadow Priest guides (Blizzard's class deep dive, Icy Veins, Mobalytics, wow.gg, Warcraft Tavern). Items under "Build first" are not built yet. Every item must stay read-only and draw-only (see CLAUDE.md compliance rules).
 
 ## Build first
 1. **Movement mode.** While the player is moving, recommend the best instant (Shadow Word: Pain, Devouring Plague, Shadow Word: Death, Vampiric Embrace) instead of Mind Blast or Mind Flay. Movement speed is readable.
 2. **Mind Flay protection.** Show "finish the channel" while Mind Flay is channeling (the 3rd tick is the strongest with Improved Mind Flay) and note when it is cancelled early.
 3. **Post-fight report.** One chat line after each kill: Pain and Plague uptime, early refreshes, cancelled Mind Flays. Built on the existing cast log.
+
+## Done
+- Low-mana wand prompt in combat via estimated mana (1.4.0).
+- Miss/resist/removal handling for Pain and Plague via the combat log (1.5.0).
+- Out-of-range fade (1.5.0).
 
 ## Smaller ideas
 4. Pre-pull checklist: Fortitude, Inner Fire (20 charges), Divine Spirit, Shadow Protection, self Power Word: Shield.
@@ -17,7 +22,7 @@ Ideas from a research pass over the WoW Forever Shadow Priest guides (Blizzard's
 10. Talent sanity check on login: warn if Shadowform, Vampiric Embrace, Shadow Weaving or Improved Mind Flay is missing.
 
 ## Not possible right now
-- Anything needing the player's own mana or health in combat (hidden from addons; log shows mana=? and myhp=?). Low-mana warnings work out of combat only.
+- Reading the player's own health in combat (hidden from addons; log shows myhp=?). Mana is estimated since 1.4.0.
 - Skipping Pain on mobs that die in under 9 seconds (needs enemy health, which is hidden).
 
 ## Open questions (check in game before building)
