@@ -6,7 +6,7 @@
 
 **A rotation coach for Shadow Priests in WoW Forever. It glows the next spell, shows the one after, and tells you why.**
 
-![Version](https://img.shields.io/badge/version-1.4.0-8a3fd0?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.5.0-8a3fd0?style=flat-square)
 ![Client](https://img.shields.io/badge/WoW%20Forever-1.60.1-ffd86b?style=flat-square)
 ![TOC](https://img.shields.io/badge/TOC-16001-5a2eb0?style=flat-square)
 ![Language](https://img.shields.io/badge/Lua-5.1-2c2d72?style=flat-square&logo=lua&logoColor=white)
@@ -40,7 +40,9 @@ WoW Forever hides enemy health, auras and mana from addons while in combat ("sec
 ### 🎯 Rotation coaching
 - ⚡ Next spell and the one after, from a pure-logic rotation engine ([`Rotation.lua`](docs/components/rotation.md))
 - 🧪 Pain and Plague timers read from the real spell tooltip, so talents are respected
-- 🚫 Shadow Word: Pain is only suggested when it has actually run out (plus a short grace)
+- 🚫 Shadow Word: Pain is only suggested when it has actually run out (plus a short grace), or when the combat log says it missed or was removed
+- 📏 The main icon fades when your next spell is out of range
+- 🧮 Low-mana wand prompt works in combat, using an estimated mana (the game hides your own mana)
 - 🧹 **Cleave mode**: Pain on every enemy, Devouring Plague on the one dying soonest
 - ⏱️ Time-to-die estimate so short fights skip pointless DoTs
 
@@ -108,7 +110,7 @@ ShadowCoach/
 ├── docs/                architecture, how it works, settings, ops, roadmap
 │   └── components/      one page per Lua module
 ├── tests/               smoke.py and test_logic.py (lupa mock game)
-├── releases/            built zips, 1.1.0 to 1.4.0
+├── releases/            built zips, 1.1.0 to 1.5.0
 ├── curseforge/          description and per-version changelog text
 ├── assets/              banner and diagrams
 └── CLAUDE.md            resume notes and hard rules for AI-assisted work
@@ -116,7 +118,7 @@ ShadowCoach/
 
 ## 🔒 Compliance and safety
 
-ShadowCoach **reads** game state and **draws** highlights. It never casts, targets, uses items, changes keybinds, presses buttons, sends messages or touches protected frames. A grep audit for those API names runs before every release ([TESTING](docs/TESTING.md)), and the rules are written down in [RULES_AND_COMPLIANCE](docs/RULES_AND_COMPLIANCE.md). The addon stores only settings and optional fight logs in your own SavedVariables; nothing leaves your machine.
+ShadowCoach **reads** game state and **draws** highlights. It never casts, targets, uses items, changes keybinds, presses buttons, sends messages or touches protected frames. Since 1.5.0 it also reads the combat log, but only to notice misses and removals of your own Pain and Plague. A grep audit for those API names runs before every release ([TESTING](docs/TESTING.md)), and the rules are written down in [RULES_AND_COMPLIANCE](docs/RULES_AND_COMPLIANCE.md). The addon stores only settings and optional fight logs in your own SavedVariables; nothing leaves your machine.
 
 ## 🧪 Running the tests
 

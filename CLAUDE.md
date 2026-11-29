@@ -8,7 +8,7 @@ Read this file first when picking the project back up in a new session. It tells
 
 The player is new to Shadow Priest, uses **ElvUI**, and plays leveling and dungeons (raids later). Copyright and author name on the addon and its license is **Rupert Murlocs**.
 
-Current version: **1.3.5** (uploaded to CurseForge; also published on GitHub). See `docs/CHANGELOG.md`.
+Current version: **1.5.0** (uploaded to CurseForge; also published on GitHub). See `docs/CHANGELOG.md`.
 
 ## Hard rules (do not break these)
 
