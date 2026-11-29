@@ -156,7 +156,11 @@ local function buildUnit(token, now)
     ns.TTD.Sample(u.guid, frac, now)
     u.ttd = ns.TTD.Estimate(u.guid)
   end
-  if ns.known.SWP then u.swpExp = dotExpiry(token, "SWP", ukey, now) end
+  if ns.known.SWP then
+    u.swpExp = dotExpiry(token, "SWP", ukey, now)
+    local m = ukey and ns.missAt[tostring(ukey) .. "SWP"]
+    u.swpMiss = (m and now - m < 15) and true or nil
+  end
   if ns.known.DP then u.dpExp = dotExpiry(token, "DP", ukey, now) end
   return u
 end
@@ -445,6 +449,7 @@ function ns.OnCast(spellID)
   if def.dot then
     local ukey = unitKey("target", C.Guid("target"))
     if ukey then
+      ns.missAt[tostring(ukey) .. key] = nil
       ns.ledger[ukey] = ns.ledger[ukey] or {}
       ns.ledger[ukey][key] = { exp = now + (ns.learnedDur[key] or def.dur), t = now }
     end
@@ -454,6 +459,41 @@ function ns.OnCast(spellID)
     ns.cdLedger[key] = now + cd
   end
   if key == "VE" then ns.veExp = now + (def.dur or 30) end
+end
+
+-- TEST BUILD 1.4.1: read the combat log for OUR Pain / Plague. A miss or resist, or the aura being removed
+-- (dispelled / expired / overwritten), forgets the record so the rotation recommends recasting.
+ns.missAt = ns.missAt or {}
+function ns.OnCombatLog()
+  if not (ns.db and ns.db.combatLog) or not CombatLogGetCurrentEventInfo then return end
+  local ok, _, sub, _, srcGUID, _, _, _, dstGUID, dstName, _, _, _, spellName, _, extra = pcall(CombatLogGetCurrentEventInfo)
+  if not ok or C.issecret(sub) or type(sub) ~= "string" then return end
+  if sub ~= "SPELL_MISSED" and sub ~= "SPELL_AURA_REMOVED" and sub ~= "SPELL_AURA_APPLIED"
+      and sub ~= "SPELL_AURA_REFRESH" then return end
+  if C.issecret(srcGUID) or C.issecret(spellName) or C.issecret(dstGUID) or type(spellName) ~= "string" then return end
+  local me = C.Guid("player")
+  if not me or srcGUID ~= me then return end
+  local key = ns.NameToKey[spellName]
+  if key ~= "SWP" and key ~= "DP" then return end
+  local now = GetTime()
+  -- which ledger entries refer to that mob: its GUID, and the per-target stand-in if GUIDs are hidden
+  local keys = { dstGUID }
+  if not C.Guid("target") and UnitExists("target") and C.Name("target") == dstName then
+    keys[#keys + 1] = unitKey("target", nil)
+  end
+  local why = sub .. " " .. key .. ((sub == "SPELL_MISSED" and type(extra) == "string") and (" " .. extra) or "")
+  if ns.Log then pcall(ns.Log.Probe, "COMBAT_LOG_EVENT_UNFILTERED", why) end
+  for _, k in ipairs(keys) do
+    if sub == "SPELL_MISSED" or sub == "SPELL_AURA_REMOVED" then
+      if ns.ledger[k] then ns.ledger[k][key] = nil end
+      if sub == "SPELL_MISSED" then ns.missAt[tostring(k) .. key] = now end
+    else
+      ns.ledger[k] = ns.ledger[k] or {}
+      ns.ledger[k][key] = { exp = now + (ns.learnedDur[key] or Spells[key].dur), t = now }
+    end
+  end
+  if ns.Log then pcall(ns.Log.Event, "CL " .. why) end
+  ns.Display.MarkDirty()
 end
 
 -- Set the rotation mode: auto, single or cleave.
@@ -510,6 +550,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
     -- PROBE (1.4.0): do the game's own "your spell was resisted / missed" chat lines reach addons? We only
     -- LOG them (see /spc log); nothing in the rotation uses them yet.
     for _, ev in ipairs(ns.ProbeEvents) do tryRegister(ev) end
+    tryRegister("COMBAT_LOG_EVENT_UNFILTERED")
     -- action bar addons (ElvUI) build their buttons a moment after login
     if C_Timer and C_Timer.After then
       C_Timer.After(2, function() ns.Display.MarkDirty() end)
@@ -524,6 +565,8 @@ frame:SetScript("OnEvent", function(_, event, ...)
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
     local _, _, spellID = ...
     ns.OnCast(spellID)
+  elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
+    ns.OnCombatLog()
   elseif ns.ProbeSet[event] then
     if ns.Log then pcall(ns.Log.Probe, event, ...) end
   elseif event == "PLAYER_TARGET_CHANGED" then

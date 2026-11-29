@@ -713,6 +713,9 @@ function D.Create()
 end
 
 -- Format a number of seconds for display.
+-- Spells that need a target in range (used to fade the main icon when you are too far away).
+local RANGED = { SWP = true, DP = true, MB = true, SWD = true, MF = true, SMITE = true, SILENCE = true, SHOOT = true }
+
 local function secs(x)
   if not x then return "?" end
   if x > 99 then return "99+" end
@@ -734,6 +737,7 @@ end
 
 -- Resets the window text/icons but leaves the action bar glows alone.
 function D.ClearWindow()
+  if f and f.main then f.main:SetAlpha(1) end
   if not f then return end
   f.icon1:SetTexture(FALLBACK_ICON)
   f.icon1:SetDesaturated(true)
@@ -801,6 +805,12 @@ function D.Update(s, recs, tp)
 
   f.icon1:SetTexture(iconFor(k1))
   f.icon1:SetDesaturated(k1 == nil)
+  -- out of range: fade the main icon and say so
+  local oor = false
+  if ns.db.rangeFade and k1 and RANGED[k1] and not (r1 and r1.unit) and UnitExists("target") then
+    oor = (C.InRange(ns.Spells[k1].name, "target") == false)
+  end
+  f.main:SetAlpha(oor and 0.3 or 1)
   if k2 then
     f.icon2:SetTexture(iconFor(k2))
     f.icon2:Show()
@@ -819,7 +829,7 @@ function D.Update(s, recs, tp)
       local kk = D.KeyFor(k1)
       if kk then keytxt = "  |cffb98cff[" .. kk .. "]|r" end
     end
-    f.name:SetText("|cffffd23c" .. ns.Spells[k1].name .. "|r" .. keytxt)
+    f.name:SetText("|cffffd23c" .. ns.Spells[k1].name .. "|r" .. keytxt .. (oor and "  |cffff6060out of range|r" or ""))
   elseif r1 and r1.title then
     f.name:SetText("|cffffd23c" .. r1.title .. "|r")
   else
@@ -830,7 +840,7 @@ function D.Update(s, recs, tp)
   local mana = s.mana and string.format("%.0f%%", s.mana * 100) or "?"
   local plabel = (ns.Profiles[s.profile or ""] or {}).label or ""
   if t and s.targetValid then
-    f.line1:SetText("Time to die: " .. secs(t.ttd) .. "s    Mana: " .. mana .. "    |cff8888cc" .. plabel .. "|r")
+    f.line1:SetText("|cff8888cc" .. plabel .. "|r")   -- time-to-die and mana were removed: the game hides them in combat
     f.line2:SetText(dotText("Pain", t.swpExp, now) .. "    " .. dotText("Plague", t.dpExp, now))
   else
     f.line1:SetText("Mana: " .. mana .. "    |cff8888cc" .. plabel .. "|r")

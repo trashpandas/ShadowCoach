@@ -96,7 +96,8 @@ function R.Recommend(s, tp)
 
   -- 1. Shadow Word: Pain on the main target: ONLY when it is not on the target (never refresh early)
   if K.SWP and painGone(t, tp, o) and worth(t, tp, now, o.swpMinTTD) then
-    local why = t.swpExp and "Shadow Word: Pain has run out on the target" or "Shadow Word: Pain is not on the target"
+    local why = t.swpMiss and "Shadow Word: Pain missed or was resisted: recast it"
+      or t.swpExp and "Shadow Word: Pain has run out on the target" or "Shadow Word: Pain is not on the target"
     return { key = "SWP", why = why }
   end
 

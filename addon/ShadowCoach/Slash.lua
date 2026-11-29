@@ -188,7 +188,7 @@ local NUMERIC = {
 local BOOLEAN = {
   precastMB = true, useDeath = true, useVE = true, buffReminders = true,
   innerFire = true, clipMindFlay = true, smartClip = true, interrupts = true, fadeHelp = true,
-  emergencyShield = true, fearWard = true, showKey = true, diagCopy = true, tendrilFx = true, logging = true, killZone = true,
+  emergencyShield = true, fearWard = true, showKey = true, diagCopy = true, tendrilFx = true, logging = true, killZone = true, combatLog = true, rangeFade = true,
 }
 
 -- Print every option that /spc set can change, with its current value.

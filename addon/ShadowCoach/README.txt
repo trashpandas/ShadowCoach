@@ -1,11 +1,11 @@
-ShadowCoach 1.1.1 - Shadow Priest rotation coach for WoW Forever
+ShadowCoach 1.5.0 - Shadow Priest rotation coach for WoW Forever
 =================================================================
 
 WHAT IT DOES
   Watches your target, your mana and your DoTs, works out what the Method.gg
   guide says you should press next, and GLOWS that spell on your action bars
   (bright gold = press now, blue = the one after). A small themed window shows
-  the same spell and its keybind, estimated time-to-die, DoT timers, and a
+  the same spell and its keybind, DoT timers, and a
   one-line reason. You still press every key yourself.
 
 FIRST USE
@@ -64,7 +64,11 @@ COMMANDS
 
 NEEDS / LIMITS
   * Cleave and Auto modes read ENEMY NAMEPLATES. Turn them on (default key V).
-  * Time-to-die needs ~2 seconds of damage on a mob; shows "?" otherwise.
+  * The game hides your own mana in combat, so the low-mana wand prompt uses an
+    estimate (last readable mana minus your cast costs plus regeneration).
+  * The main icon fades when your next spell is out of range (/spc set rangeFade off).
+  * Missed or removed Pain/Plague is noticed through the combat log
+    (/spc set combatLog off to disable).
   * If the game hides cooldowns or debuffs in combat, the addon falls back to its
     own timers based on what you cast. /spc diag shows which is in use.
 
@@ -72,7 +76,8 @@ WHY IT IS WITHIN THE RULES
   * It only READS game information and DRAWS a highlight. It never casts, targets,
     uses items, changes keybinds, or sends messages. No macros, no key sequencing.
   * You make every decision and press every key: one keypress, one action.
-  * No combat log, no protected functions, no secure frames, no network access.
+  * The combat log is read ONLY to notice misses/removals of your own Pain and Plague.
+    No protected functions, no secure frames, no network access.
   * Free, readable source, no obfuscation, no ads, no donation requests.
   Blizzard decides what is allowed and can change addon rules at any time.
 
