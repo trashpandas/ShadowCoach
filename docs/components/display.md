@@ -21,3 +21,6 @@
 
 ## Gotchas
 Frames are never secure and never parented to protected buttons, which keeps the addon legal in combat.
+
+## Range fade and line text (1.5.0)
+`RANGED` lists spells that need range. When the recommended one is out of range of the target, `f.main` alpha is 0.3 and "out of range" is added to the name. The target line shows only the profile (time-to-die and mana were removed).

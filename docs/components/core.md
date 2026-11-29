@@ -17,3 +17,9 @@
 
 ## Ledgers
 `ns.ledger[unitKey][key]`, `ns.cdLedger`, `ns.gcdLedger` remember what the game will not tell us. `unitKey` is the GUID or a per-target stand-in when the GUID is hidden. Target blinks under 4 s keep the ledger.
+
+## Combat log (1.5.0)
+`ns.OnCombatLog` handles `COMBAT_LOG_EVENT_UNFILTERED` for the player's own Pain/Plague only (miss, removed, applied, refresh) and edits the ledger. `ns.missAt` remembers recent misses for the reason text.
+
+## Mana estimate (1.4.0)
+When `UnitPower` is hidden, `BuildState` uses `ns.manaKnown` (last readable fraction, time, mana spent since) and `C.ManaRegenCasting()`; `ns.OnCast` adds `C.SpellManaCost(name)` to `spent`. `s.manaEst` marks an estimate.
