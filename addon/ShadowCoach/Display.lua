@@ -630,6 +630,12 @@ function D.Create()
   f.icon1:SetAllPoints()
   f.icon1:SetTexture(FALLBACK_ICON)
   f.icon1:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  -- "OUT OF RANGE" label drawn over the main icon (the spell-name line is too narrow for long names)
+  f.oor = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  f.oor:SetPoint("CENTER", f.main, "CENTER", 0, 0)
+  f.oor:SetJustifyH("CENTER")
+  f.oor:SetText("|cffff4040OUT OF|r\n|cffff4040RANGE|r")
+  f.oor:Hide()
 
   f.name = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   f.name:SetPoint("TOPLEFT", f.main, "TOPRIGHT", 12, -2)
@@ -738,6 +744,7 @@ end
 -- Resets the window text/icons but leaves the action bar glows alone.
 function D.ClearWindow()
   if f and f.main then f.main:SetAlpha(1) end
+  if f and f.oor then f.oor:Hide() end
   if not f then return end
   f.icon1:SetTexture(FALLBACK_ICON)
   f.icon1:SetDesaturated(true)
@@ -811,6 +818,7 @@ function D.Update(s, recs, tp)
     oor = (C.InRange(ns.Spells[k1].name, "target") == false)
   end
   f.main:SetAlpha(oor and 0.3 or 1)
+  if oor then f.oor:Show() else f.oor:Hide() end
   if k2 then
     f.icon2:SetTexture(iconFor(k2))
     f.icon2:Show()
@@ -829,7 +837,7 @@ function D.Update(s, recs, tp)
       local kk = D.KeyFor(k1)
       if kk then keytxt = "  |cffb98cff[" .. kk .. "]|r" end
     end
-    f.name:SetText("|cffffd23c" .. ns.Spells[k1].name .. "|r" .. keytxt .. (oor and "  |cffff6060out of range|r" or ""))
+    f.name:SetText("|cffffd23c" .. ns.Spells[k1].name .. "|r" .. keytxt)
   elseif r1 and r1.title then
     f.name:SetText("|cffffd23c" .. r1.title .. "|r")
   else

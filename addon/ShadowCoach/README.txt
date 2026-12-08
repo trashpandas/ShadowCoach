@@ -1,4 +1,4 @@
-ShadowCoach 1.5.1 - Shadow Priest rotation coach for WoW Forever
+ShadowCoach 1.5.2 - Shadow Priest rotation coach for WoW Forever
 =================================================================
 
 WHAT IT DOES
@@ -66,7 +66,7 @@ NEEDS / LIMITS
   * Cleave and Auto modes read ENEMY NAMEPLATES. Turn them on (default key V).
   * The game hides your own mana in combat, so the low-mana wand prompt uses an
     estimate (last readable mana minus your cast costs plus regeneration).
-  * The main icon fades when your next spell is out of range (/spc set rangeFade off).
+  * The main icon fades and shows OUT OF RANGE when your next spell is out of range (/spc set rangeFade off).
   * Missed or removed Pain/Plague is noticed through the combat log
     (/spc set combatLog off to disable).
   * If the game hides cooldowns or debuffs in combat, the addon falls back to its
