@@ -1,4 +1,4 @@
-ShadowCoach 1.5.0 - Shadow Priest rotation coach for WoW Forever
+ShadowCoach 1.5.1 - Shadow Priest rotation coach for WoW Forever
 =================================================================
 
 WHAT IT DOES

@@ -234,6 +234,11 @@ function L.Report(n)
   local out = { "==== ShadowCoach fight log (addon v" .. tostring((GetAddOnMetadata and GetAddOnMetadata(ADDON, "Version")) or (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "?") .. ") ====" }
   out[#out + 1] = "client APIs: " .. capabilities()
   do
+    local c = ns.clStat or {}
+    out[#out + 1] = "combat log: events seen " .. tostring(c.fired or 0) .. ", values hidden " .. tostring(c.hidden or 0)
+      .. ", from me " .. tostring(c.mine or 0) .. ", my Pain/Plague " .. tostring(c.dot or 0)
+  end
+  do
     local p = {}
     for ev, r in pairs(L.db.probe or {}) do
       p[#p + 1] = ev .. "=" .. r.n .. " (hidden " .. r.hidden .. ")" .. (r.sample and (' e.g. "' .. r.sample .. '"') or "")

@@ -135,10 +135,13 @@ local function dotExpiry(token, key, ukey, now)
   -- Not found. Trust our own record of the cast when the client has never shown us this
   -- aura, when it is hidden, when the cast was very recent, or when we saw the aura a
   -- moment ago (the aura list can blink empty for a frame or two).
+  -- "Never seen" is judged PER MOB: the client may show the debuff on some mobs and hide it on others (1.5.1
+  -- fix: one readable sighting on any earlier mob made us distrust our own record on every later mob, so a
+  -- Pain we had just cast was reported "not on the target" a second later).
   if L and L.exp > now then
-    if unk or not ns.auraSeen[key] or (now - L.t) < 1.0 then return L.exp end
     local last = seenKey and ns.auraSeenAt[seenKey]
-    if last and (now - last) < 2.0 then return L.exp end
+    if unk or not last or (now - L.t) < 1.0 then return L.exp end
+    if (now - last) < 2.0 then return L.exp end
   end
   return nil
 end
@@ -464,17 +467,24 @@ end
 -- TEST BUILD 1.4.1: read the combat log for OUR Pain / Plague. A miss or resist, or the aura being removed
 -- (dispelled / expired / overwritten), forgets the record so the rotation recommends recasting.
 ns.missAt = ns.missAt or {}
+ns.clStat = ns.clStat or { fired = 0, hidden = 0, mine = 0, dot = 0 }
 function ns.OnCombatLog()
+  ns.clStat.fired = ns.clStat.fired + 1
   if not (ns.db and ns.db.combatLog) or not CombatLogGetCurrentEventInfo then return end
   local ok, _, sub, _, srcGUID, _, _, _, dstGUID, dstName, _, _, _, spellName, _, extra = pcall(CombatLogGetCurrentEventInfo)
   if not ok or C.issecret(sub) or type(sub) ~= "string" then return end
   if sub ~= "SPELL_MISSED" and sub ~= "SPELL_AURA_REMOVED" and sub ~= "SPELL_AURA_APPLIED"
       and sub ~= "SPELL_AURA_REFRESH" then return end
-  if C.issecret(srcGUID) or C.issecret(spellName) or C.issecret(dstGUID) or type(spellName) ~= "string" then return end
+  if C.issecret(srcGUID) or C.issecret(spellName) or C.issecret(dstGUID) or type(spellName) ~= "string" then
+    ns.clStat.hidden = ns.clStat.hidden + 1
+    return
+  end
   local me = C.Guid("player")
   if not me or srcGUID ~= me then return end
+  ns.clStat.mine = ns.clStat.mine + 1
   local key = ns.NameToKey[spellName]
   if key ~= "SWP" and key ~= "DP" then return end
+  ns.clStat.dot = ns.clStat.dot + 1
   local now = GetTime()
   -- which ledger entries refer to that mob: its GUID, and the per-target stand-in if GUIDs are hidden
   local keys = { dstGUID }
