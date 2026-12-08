@@ -18,6 +18,9 @@
 ## Ledgers
 `ns.ledger[unitKey][key]`, `ns.cdLedger`, `ns.gcdLedger` remember what the game will not tell us. `unitKey` is the GUID or a per-target stand-in when the GUID is hidden. Target blinks under 4 s keep the ledger.
 
+## Hidden-debuff rule (1.5.1)
+`dotExpiry` trusts the cast ledger when the game has never shown that debuff on this specific mob (`ns.auraSeenAt[guid..key]`), not when it has shown it on any mob (`ns.auraSeen`).
+
 ## Combat log (1.5.0)
 `ns.OnCombatLog` handles `COMBAT_LOG_EVENT_UNFILTERED` for the player's own Pain/Plague only (miss, removed, applied, refresh) and edits the ledger. `ns.missAt` remembers recent misses for the reason text.
 
