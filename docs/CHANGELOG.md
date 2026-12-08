@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.2
+- **Out-of-range label moved onto the icon.** The words "out of range" were added after the spell name, where long names ("Shadow Word: Death [key]") cut them off ("out o..."). The main icon still fades to 30%, and a red "OUT OF / RANGE" label is now drawn centered over it. The spell name line is unchanged.
+
 ## 1.5.1
 - **Fixed "Shadow Word: Pain is not on the target" when it was.** If the game had shown the Pain debuff on any earlier mob, the addon stopped trusting its own cast record on every later mob where the game hides the debuff, so one second after you cast Pain it said Pain was missing and told you to recast. The addon now judges this per mob: if the game has never shown the debuff on THIS mob, your cast record is trusted until the timer runs out. (Seen on Private Hendel and Stitches; found from a `/spc log`.)
 - `/spc log` now has a "combat log" line (events seen, hidden, from me, my Pain/Plague) so we can tell whether this client delivers combat-log data to addons. In the first log it showed no combat-log activity at all.
