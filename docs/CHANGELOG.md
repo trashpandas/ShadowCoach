@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+- **Fixed "Shadow Word: Pain is not on the target" when it was.** If the game had shown the Pain debuff on any earlier mob, the addon stopped trusting its own cast record on every later mob where the game hides the debuff, so one second after you cast Pain it said Pain was missing and told you to recast. The addon now judges this per mob: if the game has never shown the debuff on THIS mob, your cast record is trusted until the timer runs out. (Seen on Private Hendel and Stitches; found from a `/spc log`.)
+- `/spc log` now has a "combat log" line (events seen, hidden, from me, my Pain/Plague) so we can tell whether this client delivers combat-log data to addons. In the first log it showed no combat-log activity at all.
+- Noted: in that log your own mana and health were hidden even before the pull (`mana=?`), so the 1.4.0 mana estimate had nothing to start from. See KNOWN_ISSUES_AND_TODO.
+
 ## 1.5.0
 - **Combat log reading (Pain and Plague only).** The addon now listens to the combat log for YOUR Shadow Word: Pain and Devouring Plague. A miss or resist, or the debuff being removed (dispelled, expired, overwritten), makes it forget that DoT on the mob so it recommends recasting. The window says "Shadow Word: Pain missed or was resisted: recast it". A DoT being applied sets the timer from the real event. If this client blocks the combat log, nothing breaks; the addon falls back to its own cast timers. Turn off with `/spc set combatLog off`. See RULES_AND_COMPLIANCE for why this is a change from earlier versions.
 - **Out-of-range fade.** When the spell the main box recommends is out of range of your target (Mind Blast, Pain, Plague, Shadow Word: Death, Mind Flay, Smite, Silence, wand), the main icon fades to 30% and "out of range" appears next to the name. Turn off with `/spc set rangeFade off`.

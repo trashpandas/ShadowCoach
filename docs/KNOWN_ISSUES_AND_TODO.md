@@ -46,3 +46,7 @@
 - ROOT CAUSE of "SW:D never recommended": WoW Forever hides enemy health in combat (secret values). Comparisons in Lua are impossible; time to die and the "skip DoT on dying mob" logic also cannot work in combat. Pain/Plague timing relies on the cast record (enemy auras are not visible to the addon).
 - SW:D is now handled by Zone.lua (status bars do the comparison; white line + icon + button glow). It is NOT part of the Lua rotation order, so it will not appear as the "main/next spell" in the window text; it appears as the gated icon/glow. Unverified in the real client: nameplate/target-frame host detection for non-Blizzard/ElvUI bars, window layout (176 px tall), glow gate alignment on buttons.
 - Ideas: derive time to die from other sources; optional sound when the kill zone is entered.
+
+## Added 1.5.1
+- Own mana and health can be hidden even out of combat (`mana=?`, `myhp=?` before the pull in a real log), so the 1.4.0 mana estimate has no starting value. Idea: use the status-bar gate (as in Zone.lua) to draw a "low mana: wand" panel without reading the number.
+- The combat log may not reach addons on this client (no events in the first 1.5.0 log). `/spc log` now reports counts.
