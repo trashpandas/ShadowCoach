@@ -324,6 +324,19 @@ do
   IsSpellInRange = old
   log[#log+1] = "RANGE out="..tostring(a1).." in="..tostring(a2).." name="..tostring(_G.ShadowCoachFrame.name.text)
 end
+-- 1.5.1: Pain cast on a mob whose aura the client hides must stay "on the target" even though the aura was
+-- readable on some OTHER mob earlier in the session
+do
+  ns.auraSeen.SWP = true
+  targetAuras = {}; ns.ledger = {}; ns.auraSeenAt = {}; ns.auraFirstSeen = {}; targetExists = true; inCombat = true
+  ns.OnCast(589)
+  run(15)   -- 1.5 s later; the aura is still hidden
+  local t = ns.state and ns.state.target
+  log[#log+1] = "HIDDEN-AURA 1.5s after cast: swpExp="..tostring(t and t.swpExp ~= nil).." rec="..tostring(ns.recs[1] and ns.recs[1].key)
+  run(60)
+  t = ns.state and ns.state.target
+  log[#log+1] = "HIDDEN-AURA 7.5s after cast: swpExp="..tostring(t and t.swpExp ~= nil).." rec="..tostring(ns.recs[1] and ns.recs[1].key)
+end
 -- world map open: window must hide, and come back when it closes
 do
   _G.WorldMapFrame = { IsShown = function() return true end }
