@@ -6,7 +6,7 @@
 
 **A rotation coach for Shadow Priests in WoW Forever. It glows the next spell, shows the one after, and tells you why.**
 
-![Version](https://img.shields.io/badge/version-1.5.1-8a3fd0?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.5.2-8a3fd0?style=flat-square)
 ![Client](https://img.shields.io/badge/WoW%20Forever-1.60.1-ffd86b?style=flat-square)
 ![TOC](https://img.shields.io/badge/TOC-16001-5a2eb0?style=flat-square)
 ![Language](https://img.shields.io/badge/Lua-5.1-2c2d72?style=flat-square&logo=lua&logoColor=white)
@@ -110,7 +110,7 @@ ShadowCoach/
 ├── docs/                architecture, how it works, settings, ops, roadmap
 │   └── components/      one page per Lua module
 ├── tests/               smoke.py and test_logic.py (lupa mock game)
-├── releases/            built zips, 1.1.0 to 1.5.1
+├── releases/            built zips, 1.1.0 to 1.5.2
 ├── curseforge/          description and per-version changelog text
 ├── assets/              banner and diagrams
 └── CLAUDE.md            resume notes and hard rules for AI-assisted work
