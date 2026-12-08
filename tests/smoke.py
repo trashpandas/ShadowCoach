@@ -318,11 +318,12 @@ do
   IsSpellInRange = function() return 0 end
   run(2)
   local a1 = _G.ShadowCoachFrame.main.alpha
+  local o1 = _G.ShadowCoachFrame.oor and _G.ShadowCoachFrame.oor.shown
   IsSpellInRange = function() return 1 end
   run(2)
   local a2 = _G.ShadowCoachFrame.main.alpha
   IsSpellInRange = old
-  log[#log+1] = "RANGE out="..tostring(a1).." in="..tostring(a2).." name="..tostring(_G.ShadowCoachFrame.name.text)
+  log[#log+1] = "RANGE label shown="..tostring(o1).." out="..tostring(a1).." labelAfterIn="..tostring(_G.ShadowCoachFrame.oor.shown).." in="..tostring(a2).." name="..tostring(_G.ShadowCoachFrame.name.text)
 end
 -- 1.5.1: Pain cast on a mob whose aura the client hides must stay "on the target" even though the aura was
 -- readable on some OTHER mob earlier in the session
