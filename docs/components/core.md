@@ -16,7 +16,7 @@
 | `ns.SetMode`, `ns.ResetDB`, `ns.Print` | Utilities |
 
 ## Ledgers
-`ns.ledger[unitKey][key]`, `ns.cdLedger`, `ns.gcdLedger` remember what the game will not tell us. `unitKey` is the GUID or a per-target stand-in when the GUID is hidden. Target blinks under 4 s keep the ledger.
+`ns.ledger[unitKey][key]`, `ns.cdLedger`, `ns.gcdLedger` remember what the game will not tell us. `unitKey` is the GUID. When the GUID is hidden (WoW Forever) it is the enemy nameplate the mob is drawn on (`P<slot>.<epoch>`; the epoch bumps when a different mob takes the slot, via NAME_PLATE_UNIT_ADDED/REMOVED or a name change), so records survive switching targets inside a pack. With no nameplate it falls back to a per-target counter (target blinks under 4 s keep the ledger). `ns.GroupNearby()` counts nearby group members and how many are in combat (used for Fade).
 
 ## Hidden-debuff rule (1.5.1)
 `dotExpiry` trusts the cast ledger when the game has never shown that debuff on this specific mob (`ns.auraSeenAt[guid..key]`), not when it has shown it on any mob (`ns.auraSeen`).
