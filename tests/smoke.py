@@ -338,6 +338,55 @@ do
   t = ns.state and ns.state.target
   log[#log+1] = "HIDDEN-AURA 7.5s after cast: swpExp="..tostring(t and t.swpExp ~= nil).." rec="..tostring(ns.recs[1] and ns.recs[1].key)
 end
+-- 1.6.0: hidden GUIDs in a pack: Pain cast on mob A must still be known after switching to B and back
+do
+  local oldGUID, oldIsUnit = UnitGUID, UnitIsUnit
+  UnitGUID = function(u) if u == "player" then return "Player-1" end; return nil end
+  local tp = 1
+  UnitIsUnit = function(a, b) if b == "target" then return a == "nameplate"..tp end; return a == b end
+  plates = 3; targetExists = true; inCombat = true
+  targetAuras = {}; ns.ledger = {}; ns.auraSeenAt = {}; ns.auraFirstSeen = {}
+  local function sw(n) tp = n; ns.frame.scripts["OnEvent"](ns.frame, "PLAYER_TARGET_CHANGED"); run(3) end
+  sw(1); ns.OnCast(589); run(2)
+  sw(2); ns.OnCast(589); run(2)
+  sw(3); run(2)
+  local t3 = ns.state.target
+  sw(1); run(2)
+  local t1 = ns.state.target
+  sw(2); run(2)
+  local t2 = ns.state.target
+  log[#log+1] = "PACK hidden-guid: mob1 swp="..tostring(t1 and t1.swpExp ~= nil).." mob2 swp="..tostring(t2 and t2.swpExp ~= nil).." mob3(uncast) swp="..tostring(t3 and t3.swpExp ~= nil)
+  -- a new mob takes slot 1 -> must not inherit the record
+  ns.frame.scripts["OnEvent"](ns.frame, "NAME_PLATE_UNIT_REMOVED", "nameplate1")
+  ns.frame.scripts["OnEvent"](ns.frame, "NAME_PLATE_UNIT_ADDED", "nameplate1")
+  sw(1); run(2)
+  log[#log+1] = "PACK new mob in slot swp="..tostring(ns.state.target and ns.state.target.swpExp ~= nil)
+  UnitGUID, UnitIsUnit = oldGUID, oldIsUnit
+  plates = 0
+end
+-- 1.6.0: Fade only when someone nearby is fighting too
+do
+  grp = true; inCombat = true; threat = 3; targetExists = true
+  ns.db.user = ns.db.user or {}; ns.db.user.fadeHelp = true; ns.db.fadeHelp = true; cds["Fade"] = nil
+  ns.known.FADE = true
+  local oldN, oldR = GetNumSubgroupMembers, UnitInRange
+  GetNumSubgroupMembers = function() return 1 end
+  local old2 = UnitExists
+  UnitExists = function(u) if u == "party1" then return true end; return old2(u) end
+  UnitIsUnit = UnitIsUnit or function(a, b) return a == b end
+  UnitInRange = function() return false end
+  run(3)
+  local far = ns.recs[1] and ns.recs[1].key
+  UnitInRange = function() return true end
+  run(3)
+  local near = ns.recs[1] and ns.recs[1].key
+  ns.db.fadeMinNear = 0; UnitInRange = function() return false end; run(3)
+  local legacy = ns.recs[1] and ns.recs[1].key
+  ns.db.fadeMinNear = 1
+  log[#log+1] = "FADE far="..tostring(far).." near="..tostring(near).." legacy0="..tostring(legacy)
+  GetNumSubgroupMembers, UnitInRange, UnitExists = oldN, oldR, old2
+  grp = false; threat = 0; ns.db.user.fadeHelp = nil
+end
 -- world map open: window must hide, and come back when it closes
 do
   _G.WorldMapFrame = { IsShown = function() return true end }
