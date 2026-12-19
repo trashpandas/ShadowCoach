@@ -17,7 +17,7 @@ Shadow Priest has no pure AoE. Same priority, but Shadow Word: Pain goes on as m
 
 ## How the addon implements it (`Rotation.lua`, in order)
 1. (Shadowform is NOT in the rotation; it is a separate ON/OFF badge with its own glow, see ARCHITECTURE.md)
-2. Fade (if `fadeHelp`, in a group, you have aggro, ready)
+2. Fade (if `fadeHelp`, in a group, you have aggro, ready, and at least `fadeMinNear` nearby group members are also in combat)
 3. Power Word: Shield (if `emergencyShield`, health < 35%, ready, no Weakened Soul)
 4. No valid target → buff reminders, then "Drink up" if mana below `drinkBelow`
 5. Mana below `lowMana` → wand / drink advice

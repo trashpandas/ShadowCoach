@@ -10,6 +10,10 @@
 7. **Cleave / auto mode** needs enemy nameplates turned on (Shift+V by default, or the game option).
 8. **Profile numbers** (min time-to-die, drink thresholds) are reasoned defaults, not measured.
 
+## Fixed in 1.6.0 (please confirm in game)
+- Pain forgotten between targets in a pack (hidden GUIDs): records now keyed by nameplate slot. Unverified: that this client keeps a mob on the same `nameplateN` token while you tab between mobs and that NAME_PLATE_UNIT_ADDED/REMOVED fire. A mob that leaves the screen and returns counts as new. Needs enemy nameplates on.
+- Fade prompted constantly when questing in a 2-man group: now needs a nearby groupmate who is also in combat (`fadeMinNear`).
+
 ## Fixed in 1.2.0 (please confirm in game)
 - SW:D never suggested (health hidden): tooltip damage + safety margin, kill badge via status bar. Ask for `/spc diag` with a target to see which health tier is active.
 - Pain re-suggested at 7 s left: aura flicker guard.

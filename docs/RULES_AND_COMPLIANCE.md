@@ -25,3 +25,6 @@ See `TESTING.md`. The grep must find only the explanatory comment in `Core.lua`.
 
 ## Disclaimer wording used publicly
 "Designed to stay inside Blizzard's UI Add-On Development Policy ... Blizzard has the final say on addon rules, so use it at your own discretion." Do not promise a ban cannot happen.
+
+## Nameplate events (1.6.0)
+The addon listens to `NAME_PLATE_UNIT_ADDED` / `NAME_PLATE_UNIT_REMOVED` only to know when a different enemy takes a nameplate slot, so its own Pain/Plague cast records stay attached to the right mob. It reads nothing the game hides and automates no actions.

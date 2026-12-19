@@ -38,6 +38,7 @@ Type `/spc` in game for the live list. Settings live in `ShadowCoachDB`; default
 | `killZone` | true | Shadow Word: Death takeover and glow |
 | `logging` | true | Record fights to `ShadowCoachLog` |
 | `combatLog` | true | Read the combat log for your own Pain/Plague misses and removals (1.5.0) |
+| `fadeMinNear` | 1 | Fade is only suggested when at least this many OTHER group members are nearby (within about 40 yards) AND in combat. 0 = any group, as before 1.6.0 (1.6.0) |
 | `rangeFade` | true | Fade the main icon when the next spell is out of range (1.5.0) |
 | `diagCopy` | true | `/spc diag` opens a copy box |
 | `tendrilFx` | true | Rare tendril writhe |

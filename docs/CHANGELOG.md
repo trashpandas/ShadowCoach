@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+- **Pain and Plague are now tracked per mob in a pack.** WoW Forever hides mob IDs, and the old stand-in changed every time you switched target, so in a pack (seen in Zul'Farrak) the addon forgot which adds already had Shadow Word: Pain and kept telling you to recast it. The record is now tied to the enemy nameplate each mob is drawn on, which stays put while you tab around. The cast record, the "not on the target" check, time-to-die samples and cleave all use it. A different mob taking over a nameplate slot starts clean, so a new mob is never wrongly shown as having Pain. Limits: it needs enemy nameplates turned on, and a mob that leaves your screen and comes back is treated as new (the addon errs toward recasting, never skipping).
+- **Fade only when it can help.** The addon used to say "cast Fade" any time you had aggro while in a group, so questing with one friend far away (or a two-man group where the other player was elsewhere) triggered it constantly. Fade is now suggested only when at least one OTHER group member is within about 40 yards, alive, online, and also in combat. New setting `fadeMinNear` (default 1): `/spc set fadeMinNear 2` for stricter, `0` for the old behaviour, and `/spc set fadeHelp off` to disable Fade entirely.
+
 ## 1.5.2
 - **Out-of-range label moved onto the icon.** The words "out of range" were added after the spell name, where long names ("Shadow Word: Death [key]") cut them off ("out o..."). The main icon still fades to 30%, and a red "OUT OF / RANGE" label is now drawn centered over it. The spell name line is unchanged.
 

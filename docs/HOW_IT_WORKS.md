@@ -39,7 +39,7 @@ The engine in `Rotation.lua` is **pure logic**: no game calls, just a state tabl
 
 | Step | Action | When |
 |---|---|---|
-| 1 | Fade / Power Word: Shield | optional survival prompts (aggro in a group, low health) |
+| 1 | Fade / Power Word: Shield | optional survival prompts (aggro with a nearby groupmate also fighting, low health) |
 | 2 | Buffs, drink, wand | no target, or mana below the limits |
 | 3 | Silence | an interruptible enemy cast, if enabled |
 | 4 | Mind Blast pre-cast | out of combat with a target |
