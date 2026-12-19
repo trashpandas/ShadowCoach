@@ -56,7 +56,8 @@ function R.Recommend(s, tp)
   -- (Shadowform is not part of the rotation: the window shows a separate indicator.)
 
   -- Survival first (group content): drop threat, then shield yourself.
-  if o.fadeHelp and s.inGroup and s.inCombat and s.threat and s.threat >= 3 and ready("FADE") then
+  if o.fadeHelp and s.inGroup and s.inCombat and s.threat and s.threat >= 3 and ready("FADE")
+      and (s.groupFight or 0) >= (o.fadeMinNear or 1) then
     return { key = "FADE", title = "Fade", why = "You have aggro: Fade to drop threat" }
   end
   if o.emergencyShield and s.inCombat and s.hp and s.hp < 0.35 and ready("PWS") and not s.weakenedSoul then

@@ -94,10 +94,46 @@ end
 ---------------------------------------------------------------------------
 -- Unit snapshots
 ---------------------------------------------------------------------------
--- Ledger key for a unit: its GUID, or a per-target stand-in when the GUID is hidden.
+-- Ledger key for a unit: its GUID when the game shows it. WoW Forever hides GUIDs, so the stand-in is the
+-- enemy NAMEPLATE the unit is drawn on (1.6.0): a nameplate slot keeps pointing at the same mob for as long as
+-- it is on screen, so Pain/Plague records survive target switching inside a pack. A slot's "epoch" is bumped
+-- whenever a different mob takes the slot (plate added/removed, or the name there changes). With no nameplate
+-- to lean on (enemy plates turned off) it falls back to the old per-target counter.
+ns.plateEpoch = ns.plateEpoch or {}
+ns.plateName = ns.plateName or {}
+local function plateKey(n)
+  local tok = "nameplate" .. n
+  local nm = C.Name(tok)
+  if ns.plateName[n] ~= nm then
+    ns.plateName[n] = nm
+    ns.plateEpoch[n] = (ns.plateEpoch[n] or 0) + 1
+  end
+  return "P" .. n .. "." .. ns.plateEpoch[n]
+end
+function ns.PlateAdded(token)
+  local n = tonumber(string.match(token or "", "^nameplate(%d+)$"))
+  if n then ns.plateEpoch[n] = (ns.plateEpoch[n] or 0) + 1; ns.plateName[n] = C.Name(token) end
+end
+function ns.PlateRemoved(token)
+  local n = tonumber(string.match(token or "", "^nameplate(%d+)$"))
+  if n then
+    ns.plateName[n] = nil
+    ns.plateEpoch[n] = (ns.plateEpoch[n] or 0) + 1
+  end
+end
 local function unitKey(token, guid)
   if guid then return guid end
-  if token == "target" then return "T" .. ns.targetEpoch end
+  local n = tonumber(string.match(token, "^nameplate(%d+)$"))
+  if n then return plateKey(n) end
+  if token == "target" then
+    if UnitExists("target") then
+      for i = 1, 40 do
+        local p = "nameplate" .. i
+        if UnitExists(p) and UnitIsUnit(p, "target") then return plateKey(i) end
+      end
+    end
+    return "T" .. ns.targetEpoch
+  end
   return nil
 end
 ns.unitKey = unitKey
@@ -144,6 +180,32 @@ local function dotExpiry(token, key, ukey, now)
     if (now - last) < 2.0 then return L.exp end
   end
   return nil
+end
+
+-- How many OTHER group members are close enough to matter (alive, online, within ~40 yards), and how many
+-- of those are in combat. Used so Fade is only suggested when someone is actually there to take the threat.
+function ns.GroupNearby()
+  local units = {}
+  if IsInRaid() then
+    for i = 1, GetNumGroupMembers() do units[#units + 1] = "raid" .. i end
+  elseif IsInGroup() then
+    for i = 1, GetNumSubgroupMembers() do units[#units + 1] = "party" .. i end
+  end
+  local near, fight = 0, 0
+  for _, u in ipairs(units) do
+    local ok, here = pcall(function()
+      if not UnitExists(u) or UnitIsUnit(u, "player") or UnitIsDeadOrGhost(u) or not UnitIsConnected(u) then return false end
+      local r = UnitInRange(u)
+      if C.issecret(r) then return false end
+      return r and true or false
+    end)
+    if ok and here then
+      near = near + 1
+      local ok2, c = pcall(UnitAffectingCombat, u)
+      if ok2 and c and not C.issecret(c) then fight = fight + 1 end
+    end
+  end
+  return near, fight
 end
 
 -- Snapshot of one enemy for the rotation: name, health numbers when readable, time to die, and DoT
@@ -283,6 +345,7 @@ function ns.BuildState(now)
     end
   end
   s.inGroup = IsInGroup() and true or false
+  s.groupNear, s.groupFight = ns.GroupNearby()
   s.veExp = ns.veExp
 
   if ns.known.SF then
@@ -491,6 +554,7 @@ function ns.OnCombatLog()
   if not C.Guid("target") and UnitExists("target") and C.Name("target") == dstName then
     keys[#keys + 1] = unitKey("target", nil)
   end
+  if not C.Guid("target") and not keys[2] then ns.clStat.noKey = (ns.clStat.noKey or 0) + 1 end
   local why = sub .. " " .. key .. ((sub == "SPELL_MISSED" and type(extra) == "string") and (" " .. extra) or "")
   if ns.Log then pcall(ns.Log.Probe, "COMBAT_LOG_EVENT_UNFILTERED", why) end
   for _, k in ipairs(keys) do
@@ -556,6 +620,8 @@ frame:SetScript("OnEvent", function(_, event, ...)
     tryRegister("PLAYER_ENTERING_WORLD")
     tryRegister("PLAYER_REGEN_ENABLED")
     tryRegister("PLAYER_TARGET_CHANGED")
+    tryRegister("NAME_PLATE_UNIT_ADDED")
+    tryRegister("NAME_PLATE_UNIT_REMOVED")
     pcall(frame.RegisterUnitEvent, frame, "UNIT_SPELLCAST_SUCCEEDED", "player")
     -- PROBE (1.4.0): do the game's own "your spell was resisted / missed" chat lines reach addons? We only
     -- LOG them (see /spc log); nothing in the rotation uses them yet.
@@ -579,6 +645,10 @@ frame:SetScript("OnEvent", function(_, event, ...)
     ns.OnCombatLog()
   elseif ns.ProbeSet[event] then
     if ns.Log then pcall(ns.Log.Probe, event, ...) end
+  elseif event == "NAME_PLATE_UNIT_ADDED" then
+    ns.PlateAdded((...))
+  elseif event == "NAME_PLATE_UNIT_REMOVED" then
+    ns.PlateRemoved((...))
   elseif event == "PLAYER_TARGET_CHANGED" then
     if ns.Log then pcall(ns.Log.Event, "target changed to " .. tostring(UnitExists("target") and C.Name("target") or "none")) end
     -- Only treat it as a NEW enemy when it really is one: the target often blinks to "none" and

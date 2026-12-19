@@ -183,7 +183,7 @@ end
 local NUMERIC = {
   swpRefresh = true, swpGrace = true, swpMinTTD = true, dpRefresh = true, dpMinTTD = true, dpCleaveMinTTD = true,
   deathMinHP = true, deathExecuteHP = true, deathSafety = true, lowMana = true, cleaveMaxDots = true, scale = true, glowThickness = true,
-  drinkBelow = true, cleaveMinEnemies = true,
+  drinkBelow = true, cleaveMinEnemies = true, fadeMinNear = true,
 }
 local BOOLEAN = {
   precastMB = true, useDeath = true, useVE = true, buffReminders = true,

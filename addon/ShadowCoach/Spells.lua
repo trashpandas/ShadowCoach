@@ -93,6 +93,7 @@ ns.Defaults = {
   smartClip = false,      -- clip Mind Flay after 2 of 3 ticks if something better is ready
   interrupts = false,     -- suggest Silence on interruptible enemy casts
   fadeHelp = false,       -- suggest Fade when you pull aggro in a group
+  fadeMinNear = 1,        -- Fade only when at least this many nearby group members are also fighting (0 = any group)
   emergencyShield = true, -- suggest Power Word: Shield when your health is low
   point = { "CENTER", "UIParent", "CENTER", 0, -160 },
 }
