@@ -262,6 +262,8 @@ end
 -- Buff and readiness reminders (out of combat only)
 ---------------------------------------------------------------------------
 local buffCache, buffAt = {}, -10
+ns.buffCast = ns.buffCast or {}      -- buffCast["FORT:Name"] = time until which we believe our own cast still holds
+ns.buffLogged = ns.buffLogged or {}
 
 -- True if the unit is assigned the tank role (used to decide who gets Fear Ward reminders).
 local function isTank(unit)
@@ -297,9 +299,36 @@ local function scanBuffs(now, o)
         local skip = (key == "INNER" and unit ~= "player")
                   or (key == "FEARWARD" and (unit == "player" or not isTank(unit)))
         if not skip and UnitExists(unit) and not UnitIsDeadOrGhost(unit) and UnitIsConnected(unit) then
-          local inRange = (unit == "player") or UnitInRange(unit)
+          local inRange = (unit == "player")
+          if not inRange then
+            -- a groupmate must be close enough to buff AND visible: far-away or other-zone members
+            -- report "in range" on some clients, and their auras are unreadable (1.6.1)
+            local r, checked = UnitInRange(unit)
+            local vis = true
+            if UnitIsVisible then local okv, v = pcall(UnitIsVisible, unit); if okv then vis = v and true or false end end
+            inRange = (not C.issecret(r)) and r and (checked ~= false) and vis
+          end
           if inRange and (key ~= "SPIRIT" or UnitPowerType(unit) == 0) then
-            local e, unk = C.FindAnyAura(unit, Spells[key].auras, true, false)
+            local def = Spells[key]
+            local e, unk = C.FindAnyAura(unit, def.auras, true, false)
+            local nm = (unit == "player") and C.Name("player") or C.Name(unit)
+            if not e and not unk then
+              -- looser match (a reworded buff name, or the spell id), then our own record of casting it
+              local found, readable, names = C.FuzzyBuff(unit, def.needles or {}, def.auraIds)
+              local rec = nm and ns.buffCast[key .. ":" .. nm]
+              if found then
+                e = true
+              elseif rec and rec > now then
+                e = true
+              elseif not readable and unit ~= "player" then
+                e = true   -- this unit's auras cannot be read at all: say nothing
+              elseif ns.Log and not ns.buffLogged[key .. unit] then
+                ns.buffLogged[key .. unit] = true
+                pcall(ns.Log.Event, "buff check: " .. key .. " missing on " .. unit .. "; buffs seen: " .. table.concat(names, ", "))
+              end
+            else
+              ns.buffLogged[key .. unit] = nil
+            end
             if not e and not unk then
               local who = (unit == "player") and "you" or (C.Name(unit) or unit)
               out[#out + 1] = { key = key, who = who,
@@ -512,6 +541,15 @@ function ns.OnCast(spellID)
   local key = name and ns.NameToKey[name]
   if not key then return end
   local def = Spells[key]
+  if def.buffDur then
+    -- remember our own buff casts: if the client words the buff differently, this still silences the reminder
+    local who
+    if UnitExists("target") and UnitIsFriend and UnitIsFriend("player", "target") then who = C.Name("target") end
+    who = who or C.Name("player")
+    if who then ns.buffCast[key .. ":" .. who] = now + def.buffDur end
+    ns.buffLogged = {}
+    buffAt = -10
+  end
   if def.dot then
     local ukey = unitKey("target", C.Guid("target"))
     if ukey then

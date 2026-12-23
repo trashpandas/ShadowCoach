@@ -195,6 +195,39 @@ function C.FindAura(unit, name, helpful, mine)
   return nil, unk.v, nil, present
 end
 
+-- Looser buff check used by the buff reminders (1.6.1): matches an aura whose name CONTAINS one of the
+-- (lowercase) needles, or whose spell id is in `ids`, so a renamed or reworded buff still counts.
+-- Returns found(bool), readable(bool: at least one aura name could be read), names(list of up to 14 names).
+function C.FuzzyBuff(unit, needles, ids)
+  local idset = {}
+  for _, i in ipairs(ids or {}) do idset[i] = true end
+  local found, readable, names = false, false, {}
+  local function check(n, sid)
+    if n == nil or issecret(n) or type(n) ~= "string" then return end
+    readable = true
+    if #names < 14 then names[#names + 1] = n end
+    local l = string.lower(n)
+    for _, nd in ipairs(needles) do
+      if string.find(l, nd, 1, true) then found = true end
+    end
+    if sid and not issecret(sid) and idset[sid] then found = true end
+  end
+  if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
+    for i = 1, 80 do
+      local ok, d = pcall(C_UnitAuras.GetAuraDataByIndex, unit, i, "HELPFUL")
+      if not ok or not d then break end
+      check(d.name, d.spellId)
+    end
+  elseif UnitAura then
+    for i = 1, 80 do
+      local ok, n, _, _, _, _, _, _, _, _, sid = pcall(UnitAura, unit, i, "HELPFUL")
+      if not ok or not n then break end
+      check(n, sid)
+    end
+  end
+  return found, readable, names
+end
+
 -- For /spc auras: list what the client reports on a unit.
 function C.AuraDump(unit, filter)
   local lines = {}

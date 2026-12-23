@@ -25,13 +25,15 @@ ns.Spells = {
   SMITE = { name = "Smite",               short = "Smite", cast = 2.0,
             ids = { 585, 591, 598, 984, 1004, 6060, 10933, 10934 } },
   SHOOT = { name = "Shoot",               short = "Wand", ids = { 5019 } },
-  FORT  = { name = "Power Word: Fortitude", short = "Fortitude", ids = { 1243, 1244, 1245, 2791, 10937, 10938 },
-            auras = { "Power Word: Fortitude", "Prayer of Fortitude" } },
+  FORT  = { name = "Power Word: Fortitude", short = "Fortitude", ids = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564, 25392 },
+            auras = { "Power Word: Fortitude", "Prayer of Fortitude" },
+            needles = { "fortitude" }, auraIds = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564, 25392 }, buffDur = 1800 },
   SPIRIT = { name = "Divine Spirit",      short = "Divine Spirit", ids = { 14752, 14818, 14819, 27841 },
-            auras = { "Divine Spirit", "Prayer of Spirit" } },
+            auras = { "Divine Spirit", "Prayer of Spirit" },
+            needles = { "divine spirit", "prayer of spirit" }, auraIds = { 14752, 14818, 14819, 27841, 27681, 32999 }, buffDur = 1800 },
   INNER = { name = "Inner Fire",          short = "Inner Fire", ids = { 588, 602, 1006, 7128, 10951, 10952 },
-            auras = { "Inner Fire" } },
-  FEARWARD = { name = "Fear Ward",        short = "Fear Ward", ids = { 6346 }, auras = { "Fear Ward" } },
+            auras = { "Inner Fire" }, needles = { "inner fire" }, auraIds = { 588, 602, 1006, 7128, 10951, 10952 }, buffDur = 600 },
+  FEARWARD = { name = "Fear Ward",        short = "Fear Ward", ids = { 6346 }, auras = { "Fear Ward" }, needles = { "fear ward" }, auraIds = { 6346 }, buffDur = 180 },
 }
 
 -- Order used when scanning/printing.
