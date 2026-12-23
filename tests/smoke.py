@@ -387,6 +387,30 @@ do
   GetNumSubgroupMembers, UnitInRange, UnitExists = oldN, oldR, old2
   grp = false; threat = 0; ns.db.user.fadeHelp = nil
 end
+-- 1.6.1: Fortitude reminder: exact aura, reworded aura, our own cast record, and genuinely missing
+do
+  local function missing()
+    run(25)
+    local m = ns.state and ns.state.buffMissing
+    return (m and m[1] and m[1].key) or "none"
+  end
+  targetExists = false; inCombat = false; grp = false
+  ns.known.FORT = true; ns.db.buffReminders = true; ns.db.user = ns.db.user or {}; ns.db.user.buffReminders = true
+  local saved = playerAuras
+  playerAuras = { {name="Shadowform", expire=0}, {name="Power Word: Fortitude", expire=0} }
+  local a = missing()
+  playerAuras = { {name="Shadowform", expire=0}, {name="Fortitude (Rank 5)", expire=0} }
+  local b = missing()
+  playerAuras = { {name="Shadowform", expire=0} }
+  local c = missing()
+  ns.OnCast(1243)
+  local d = missing()
+  ns.buffCast = {}
+  local e2 = missing()
+  log[#log+1] = "FORT exact="..a.." reworded="..b.." absent="..c.." afterCast="..d.." recordCleared="..e2
+  playerAuras = saved
+  targetExists = true
+end
 -- world map open: window must hide, and come back when it closes
 do
   _G.WorldMapFrame = { IsShown = function() return true end }
